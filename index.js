@@ -52,6 +52,11 @@ function bridgeEnv(cfg) {
     ...process.env,
     PYTHONUTF8: "1",
     PYTHONIOENCODING: "utf-8",
+    // absolute, via env: the harness may live under a non-ASCII workspace path,
+    // and the env block crosses CreateProcess as UTF-16 without going through
+    // argv codepage games. harness_path is ALSO sent in the payload; py_bridge
+    // tries both and fails loudly if neither resolves.
+    DAGENT_LIB: path.resolve(cfg.harnessPath),
     DSH_AGENT_HARNESS_PATH: cfg.harnessPath,
     DEEPSEEK_BASE_URL: cfg.baseUrl,
     DEEPSEEK_MODEL: cfg.model,

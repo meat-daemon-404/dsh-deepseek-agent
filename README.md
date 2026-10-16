@@ -79,15 +79,19 @@ node scripts/test_plugin.mjs      # 16 项：mock Cordis ctx + 真 python 子进
 
 ## 未验证的部分（直说）
 
-- **没在真实 DSH 宿主里加载过。** 测试用的是 mock ctx，形状抄自本机已装插件
-  `dsh-infinite-gen-5` 自带的 `scripts/test_host.mjs`（`ctx.tools.register` 捕获定义、
-  `ctx.effect` 收 disposer）。注册契约是照抄的，但宿主如何发现插件、`dsh.bundle.patch`
-  在真机上怎么生效，我没有实测——根 `~/.dsh/cordis.patch.yml` 标着
-  `dsh-skin managed (auto-generated; do not edit)`，所以我没去改它，也不建议手改。
-  装到真宿主后要回头验这一条。
-- **真模型一次都没跑过。** 我这台机器上没有可用的 DeepSeek key（查凭据那一步被宿主
-  安全策略 BLOCK，我没有重试也没有绕），所以 `agent_task` 的端到端只验到"无 key 时
-  正确拒绝"这条路径。
+- **没在真实 DSH 宿主里加载过。** 文件已 stage 到 `~/.dsh/plugins/dsh-deepseek-agent`，
+  但宿主尚未注册它。从已装插件的 `install.ps1` 读到的真实加载机制是：往 DSH
+  profile 的 `package.json` 加一条 `file:../../plugins/<id>` 依赖（带预检哈希与
+  回滚）；根 `~/.dsh/cordis.patch.yml` 是 dsh-skin 自动生成的，不是插件安装入口。
+  我没有擅自改 profile——启用这一步要么走宿主自己的插件界面，要么你明确点头。
+- **真模型一次都没跑过。** `agent_task` 只验到"无 key 正确拒绝、零费用"这条路径；
+  付费路径未测。这机器上查凭据的操作被宿主安全策略 BLOCK 过一次，我没有重试也没有绕。
+
+已验证的对应部分（`scripts/test_staged.mjs`，真实 node→python 通道，插件从 stage
+位置运行）：配置绝对 `harnessPath` 指向中文路径下的 harness 能解析（绝对路径走环境
+变量 `DAGENT_LIB`，不经 argv 码页），建模引擎在 staged 内核里跑出 190.0，key 只在
+status 里报存在与长度。这个测试本身还抓出一个我自己的泄漏：mock 不调 effect disposer
+会让持久内核挂着 node 不退出——"卡死"原来是测试的锅，不是插件的。
 
 ## 目录
 

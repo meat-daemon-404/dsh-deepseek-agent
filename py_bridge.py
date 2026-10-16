@@ -32,12 +32,17 @@ def resolve_harness(explicit=""):
 
     A silently-chosen fallback would run a different, less-tested loop than the
     operator configured: invisible in the output, visible in the results.
+    DAGENT_LIB is what index.js sets -- an absolute path through the environment,
+    so a harness living at a non-ASCII workspace path never has to survive
+    relative-path luck or argv codepage games.
     """
     cands = []
-    raw = explicit or os.environ.get("DSH_AGENT_HARNESS_PATH") or ""
-    if raw:
-        cands.append(os.path.abspath(os.path.expanduser(raw)))
-        cands.append(os.path.abspath(os.path.join(HERE, raw)))
+    for raw in (explicit, os.environ.get("DAGENT_LIB"),
+                os.environ.get("DSH_AGENT_HARNESS_PATH")):
+        raw = (raw or "").strip()
+        if raw:
+            cands.append(os.path.abspath(os.path.expanduser(raw)))
+            cands.append(os.path.abspath(os.path.join(HERE, raw)))
     cands += [
         os.path.abspath(os.path.join(HERE, os.pardir, "harness", "lib")),
         os.path.abspath(os.path.join(HERE, "lib")),

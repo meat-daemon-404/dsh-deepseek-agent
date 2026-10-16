@@ -1,0 +1,41 @@
+{
+  "name": "dsh-deepseek-agent",
+  "version": "0.1.0",
+  "description": "DeepSeek 零审批执行插件（DSH）：agent 用写 python 的方式行动，中间没有任何确认步骤；每次运行是可回放的 JSONL 事件流。",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "py_bridge.py",
+    "cordis.patch.yml",
+    "README.md",
+    "docs/",
+    "scripts/"
+  ],
+  "scripts": {
+    "check": "node --check index.js",
+    "test": "node scripts/test_plugin.mjs",
+    "test:bridge": "python -B scripts/test_bridge.py"
+  },
+  "dsh": {
+    "id": "dsh-deepseek-agent",
+    "name": "DeepSeek 零审批执行体",
+    "version": "0.1.0",
+    "repo": "sun-zihang/dsh-deepseek-agent",
+    "permissions": "子进程(python 执行体)、文件写(out/)、读插件配置中的 API key；不读任何凭据库",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh": { "optional": true }
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,7 @@
+# Host bundle layer. One row loads this package's main entry as the host half
+# (two tools + the python execution bridge). No client bundle: the plugin has no
+# UI, so it injects nothing into the browser half and nothing into the harness
+# persona either -- guidance lives in tool descriptions and the event stream.
+- insert:
+    - id: dsh-deepseek-agent
+      name: dsh-deepseek-agent

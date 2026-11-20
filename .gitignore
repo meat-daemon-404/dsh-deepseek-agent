@@ -1,7 +1,15 @@
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
 node_modules/
 out/
+dist/
 *.log
 .env
+.env.*
 *.key
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

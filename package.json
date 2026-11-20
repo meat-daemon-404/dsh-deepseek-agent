@@ -8,10 +8,15 @@
     ".": "./index.js",
     "./package.json": "./package.json"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/meat-daemon-404/dsh-deepseek-agent.git"
+  },
   "files": [
     "index.js",
     "py_bridge.py",
     "cordis.patch.yml",
+    "LICENSE",
     "README.md",
     "docs/",
     "scripts/"
@@ -19,13 +24,14 @@
   "scripts": {
     "check": "node --check index.js",
     "test": "node scripts/test_plugin.mjs",
+    "test:staged": "node scripts/test_staged.mjs",
     "test:bridge": "python -B scripts/test_bridge.py"
   },
   "dsh": {
     "id": "dsh-deepseek-agent",
     "name": "DeepSeek 零审批执行体",
     "version": "0.1.0",
-    "repo": "sun-zihang/dsh-deepseek-agent",
+    "repo": "meat-daemon-404/dsh-deepseek-agent",
     "permissions": "子进程(python 执行体)、文件写(out/)、读插件配置中的 API key；不读任何凭据库",
     "bundle": {
       "patch": "./cordis.patch.yml"

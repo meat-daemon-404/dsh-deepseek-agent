@@ -16,7 +16,7 @@ const BRIDGE = path.join(HERE, "py_bridge.py");
 
 const DEFAULTS = {
   pythonPath: "python",
-  harnessPath: path.join(HERE, os_pardir(), "harness", "lib"),
+  harnessPath: path.join(HERE, "..", "harness", "lib"),
   apiKey: "",
   baseUrl: "https://api.deepseek.com",
   model: "deepseek-chat",
@@ -24,10 +24,6 @@ const DEFAULTS = {
   stepTimeoutMs: 180_000,
   taskTimeoutMs: 1_800_000,
 };
-
-function os_pardir() {
-  return "..";
-}
 
 export function resolveConfig(config = {}) {
   const cfg = { ...DEFAULTS };
@@ -39,8 +35,8 @@ export function resolveConfig(config = {}) {
   // env is a fallback for a headless/dev run, never an override: whatever the
   // operator typed into the plugin settings must win.
   cfg.apiKey = cfg.apiKey || process.env.DEEPSEEK_API_KEY || "";
-  cfg.baseUrl = (config.baseUrl && config.baseUrl) || process.env.DEEPSEEK_BASE_URL || cfg.baseUrl;
-  cfg.model = (config.model && config.model) || process.env.DEEPSEEK_MODEL || cfg.model;
+  cfg.baseUrl = config.baseUrl || process.env.DEEPSEEK_BASE_URL || cfg.baseUrl;
+  cfg.model = config.model || process.env.DEEPSEEK_MODEL || cfg.model;
   cfg.maxSteps = Number(cfg.maxSteps) || DEFAULTS.maxSteps;
   cfg.stepTimeoutMs = Number(cfg.stepTimeoutMs) || DEFAULTS.stepTimeoutMs;
   cfg.taskTimeoutMs = Number(cfg.taskTimeoutMs) || DEFAULTS.taskTimeoutMs;

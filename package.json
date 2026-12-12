@@ -22,7 +22,7 @@
     "scripts/"
   ],
   "scripts": {
-    "check": "node --check index.js",
+    "check": "python -I -B scripts/check_sources.py",
     "test": "node scripts/test_plugin.mjs",
     "test:staged": "node scripts/test_staged.mjs",
     "test:bridge": "python -B scripts/test_bridge.py"

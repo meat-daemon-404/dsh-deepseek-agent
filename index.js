@@ -77,8 +77,9 @@ function runOneShot(cfg, mode, payload, timeoutMs) {
       reject(new Error(why));
     };
     const timer = setTimeout(() => kill(`bridge ${mode} timed out after ${timeoutMs}ms`), timeoutMs);
-    child.stdout.on("data", (d) => { out += d.toString(); });
-    child.stderr.on("data", (d) => { err += d.toString(); });
+    // Decode across reads: one UTF-8 character can span multiple pipe chunks.
+    child.stdout.setEncoding("utf8").on("data", (d) => { out += d; });
+    child.stderr.setEncoding("utf8").on("data", (d) => { err += d; });
     child.on("error", (e) => { clearTimeout(timer); if (!settled) { settled = true; reject(e); } });
     child.on("close", (code) => {
       clearTimeout(timer);

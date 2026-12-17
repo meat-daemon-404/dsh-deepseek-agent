@@ -3,6 +3,8 @@
 // collects disposers). Usage: node scripts/test_plugin.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -67,6 +69,38 @@ await ok("agent_status reports presence only, never the key value", () => {
 await ok("agent_status is honest: no container mode is advertised", () => {
   assert.match(status.blast_radius, /host/);
   assert.match(status.blast_radius, /no container mode/i);
+});
+
+// Real subprocess pipes; split inside a multibyte code point on both streams.
+await ok("one-shot output preserves UTF-8 characters split across pipe chunks", async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), "dsh-utf8-"));
+  try {
+    for (const name of ["index.js", "package.json"]) {
+      await copyFile(path.join(root, name), path.join(folder, name));
+    }
+    await writeFile(path.join(folder, "py_bridge.py"), [
+      "import json, sys, time",
+      "text = chr(0x96ea) + chr(0x1f6f0)",
+      "for stream, row in ((sys.stdout, {'ok': True, 'report': text}),",
+      "                    (sys.stderr, {'progress': 'done', 'text': text})):",
+      "    data = (json.dumps(row, ensure_ascii=False) + '\\n').encode('utf-8')",
+      "    cut = data.index(text.encode('utf-8')) + 1",
+      "    stream.buffer.write(data[:cut])",
+      "    stream.flush()",
+      "    time.sleep(0.12)",
+      "    stream.buffer.write(data[cut:])",
+      "    stream.flush()",
+    ].join("\n"));
+    const live = await import(pathToFileURL(path.join(folder, "index.js")).href);
+    const methods = new Map();
+    assert.ok(live.apply({ tools: { register(def) { methods.set(def.name, def); return () => {}; } } },
+      { apiKey: "offline-fixture", taskTimeoutMs: 10000 }).ok);
+    const answer = await methods.get("agent_task").execute({ task: "local pipe test", mode: "general" });
+    assert.equal(answer.report, "雪🛰");
+    assert.deepEqual(answer.progress, [{ progress: "done", text: "雪🛰" }]);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 });
 
 // ---- exec: the CodeAct contract ------------------------------------------
